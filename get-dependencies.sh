@@ -43,7 +43,12 @@ pacman -Syu --noconfirm \
 	webkitgtk-6.0     \
 	xz                \
 	zlib              \
-	zip
+	zip               \
+	base-devel        \
+	clang             \
+	capstone          \
+	lld               \
+	aarch64-linux-gnu-gcc
 
 echo "Installing debloated packages..."
 echo "---------------------------------------------------------------"
@@ -154,6 +159,31 @@ build_art_standalone() (
 	make ____PREFIX=/usr ____INSTALL_ETC=/etc ____LIBDIR=lib install
 )
 
+build_nb_qemu() (
+	echo "Building $ATL_SOURCE/qemu-based-native-bridge/nb-qemu..."
+	echo "---------------------------------------------------------------"
+	git clone "$ATL_SOURCE/qemu-based-native-bridge/nb-qemu" ./nb-qemu
+	cd ./nb-qemu
+
+	git submodule update --init --recursive
+	sed -i '33s|.*|           $(BUILDDIR)/libnb-qemu-GLESv2.so \\|' libnb-qemu/Makefile
+	make PREFIX=/usr/
+
+	# we cant build gles1 thus we need to somehow replace it to avoid errors (this works just perfectly)
+	cp ./builddir/libnb-qemu/libnb-qemu-GLESv2.so ./builddir/libnb-qemu/libnb-qemu-GLESv1_CM.so
+
+	make PREFIX=/usr/ install
+
+	# replace binary with helper script
+	mv /usr/bin/android-translation-layer /usr/bin/android-translation-layer-bin
+	tee /usr/bin/android-translation-layer > /dev/null << 'EOF'
+#!/usr/bin/bash
+NB_QEMU_SYSROOT=$APPDIR/share/libnb-qemu-guest android-translation-layer-bin "$@" -X '-Xforce-nb-testing' -X "-XX:NativeBridge=$APPDIR/lib/libnb-qemu.so"
+EOF
+	chmod +x /usr/bin/android-translation-layer
+
+)
+
 # art_standalone requires wolfssl and bionic_translation
 if [ "$ARCH" = 'aarch64' ]; then
 	build_vixl
@@ -162,6 +192,9 @@ build_wolfssl
 build_meson_bin bionic_translation
 build_art_standalone
 build_meson_bin libopensles-standalone
+if [ "$BUILD_NB" -eq 1 ]; then
+	build_nb_qemu
+fi
 # the jni_upcall_gen tool needs java 17 to compile (and the app itself
 # compiles fine with javac 17 too, this matches the upstream package)
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk \
