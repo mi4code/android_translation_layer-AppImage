@@ -192,15 +192,15 @@ build_wolfssl
 build_meson_bin bionic_translation
 build_art_standalone
 build_meson_bin libopensles-standalone
-if [ "$BUILD_NB" -eq 1 ]; then
-	build_nb_qemu
-fi
 # the jni_upcall_gen tool needs java 17 to compile (and the app itself
 # compiles fine with javac 17 too, this matches the upstream package)
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk \
 PATH=/usr/lib/jvm/java-17-openjdk/bin:"$PATH" \
 	build_meson_bin android_translation_layer -Ddownload_tool_deps=true
-
+# build native bridge after building android_translation_layer
+if [ "$BUILD_NB" -eq 1 ]; then
+	build_nb_qemu
+fi
 # the jdks and maven are only needed to build, get rid of them so that
 # the resulting AppImage does not bundle the wrong java runtime
 pacman -Rns --noconfirm jdk8-openjdk jdk17-openjdk maven
