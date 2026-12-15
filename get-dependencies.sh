@@ -43,12 +43,15 @@ pacman -Syu --noconfirm \
 	webkitgtk-6.0     \
 	xz                \
 	zlib              \
-	zip               \
-	base-devel        \
-	clang             \
-	capstone          \
-	lld               \
-	aarch64-linux-gnu-gcc
+	zip
+if [ "$BUILD_NB" -eq 1 ]; then
+	pacman -Syu --noconfirm \
+		base-devel        \
+		capstone          \
+		clang             \
+		lld               \
+		aarch64-linux-gnu-gcc
+fi
 
 echo "Installing debloated packages..."
 echo "---------------------------------------------------------------"
