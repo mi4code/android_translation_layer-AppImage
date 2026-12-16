@@ -1,8 +1,9 @@
 #!/bin/sh
 
 set -eu
-
-ARCH=$(uname -m)
+if [ "$BUILD_NB" -eq 1 ]; then
+	ARCH=$(uname -m)-nb-qemu
+fi
 export ARCH
 export OUTPATH=./dist
 export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*$ARCH.AppImage.zsync"
