@@ -3,6 +3,8 @@
 set -eu
 if [ "$BUILD_NB" -eq 1 ]; then
 	ARCH=$(uname -m)-nb-qemu
+else 
+	ARCH=$(uname -m)
 fi
 export ARCH
 export OUTPATH=./dist
