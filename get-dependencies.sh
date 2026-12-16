@@ -165,8 +165,7 @@ build_art_standalone() (
 build_nb_qemu() (
 	echo "Building $ATL_SOURCE/qemu-based-native-bridge/nb-qemu..."
 	echo "---------------------------------------------------------------"
-	#git clone "$ATL_SOURCE/qemu-based-native-bridge/nb-qemu" ./nb-qemu
-	git clone --branch fix-makefile-slash --single-branch https://gitlab.com/mi4code/nb-qemu.git  ./nb-qemu
+	git clone "$ATL_SOURCE/qemu-based-native-bridge/nb-qemu" ./nb-qemu
 	cd ./nb-qemu
 
 	git submodule update --init --recursive
